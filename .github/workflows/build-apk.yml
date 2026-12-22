@@ -12,13 +12,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
       - name: Wrap Offline Files with Capacitor
         run: |
           mkdir -p web_assets
-          find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name '.github' ! -name 'web_assets' -exec mv {} web_assets/ \;
+          find . -maxdepth 1 ! -name '.*' ! -name 'web_assets' -exec mv {} web_assets/ \;
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Champion Island" "com.offline.championisland" --web-dir=web_assets
           npx cap add android
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape" android:hardwareAccelerated="true"/g' android/app/src/main/AndroidManifest.xml
@@ -26,7 +28,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Upload Offline APK
         uses: actions/upload-artifact@v4
         with:
