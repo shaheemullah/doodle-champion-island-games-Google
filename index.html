@@ -1,5 +1,34 @@
+<<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; touch-action: none; }
+  #hpcanvas, canvas {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+</style>
 <script>
-  Object.defineProperty(window, 'devicePixelRatio', { get: function() { return 1; } });
+(function() {
+  const origGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+    if (type === '2d' && this.id === 'hpcanvas') {
+      attrs = Object.assign({}, attrs, { alpha: false, desynchronized: true });
+    }
+    return origGetContext.call(this, type, attrs);
+  };
+
+  let _createjs;
+  Object.defineProperty(window, 'createjs', {
+    configurable: true,
+    get: function() { return _createjs; },
+    set: function(val) {
+      _createjs = val;
+      if (val && val.Ticker) {
+        val.Ticker.timingMode = val.Ticker.RAF || 'raf';
+      }
+    }
+  });
+})();
 </script>
 
 <!DOCTYPE html>
